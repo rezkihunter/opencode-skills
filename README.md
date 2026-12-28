@@ -24,6 +24,7 @@ Lalu buka **sesi OpenCode baru** dan coba `@ctx-doctor`. Detail lengkapnya di
 <summary><b>Daftar isi — klik untuk menutup / membuka</b></summary>
 
 - [Isi repo](#isi-repo)
+- [Fungsi tiap skill](#fungsi-tiap-skill)
 - [Syarat](#syarat)
 - [Full setup: semua skill + ctx sekaligus](#full-setup)
   - [Verifikasi full setup](#verifikasi-full-setup)
@@ -74,6 +75,24 @@ opencode-skills/
     └── ctx-upgrade/
         └── SKILL.md           <- stub: manggil tool ctx_upgrade (butuh plugin)
 ```
+
+## Fungsi tiap skill
+
+Ada dua jenis skill di repo ini: **skill instruksi** (isinya mengatur cara
+agent bekerja) dan **skill pemicu ctx** (isinya menyuruh agent memanggil
+tool tertentu dari plugin context-mode). Fungsinya masing-masing:
+
+| Skill | Fungsinya | Kapan dipakai |
+| --- | --- | --- |
+| `structured-workflow` | Mengatur cara agent menyelesaikan tugas secara terstruktur dan hemat token: klasifikasi tugas dulu, pilih jalur kerja termurah (mis. ringkas output besar dengan `ctx_execute`, index file besar sekali lalu cari berulang kali dengan `ctx_search`, gabung perintah CLI dalam satu baris), susun rencana mini maksimal 5 langkah, kerjakan, verifikasi dengan bukti nyata, lalu lapor ringkas dalam format baku. Termasuk aturan kapan sinkronisasi sesi (`ctx_resume`) dan indexing (`ctx_index`) perlu dipakai dan kapan tidak usah. | Otomatis dimuat agent untuk tugas 3+ langkah, file/output besar (di atas 100 baris atau yang akan dicari ulang), riset, dan analisis log/data. Bisa juga dipanggil manual: `@structured-workflow`. |
+| `ctx-doctor` | Mengecek apakah context-mode terpasang dan bekerja dengan benar: versi, Node.js, config dan hooks agent, koneksi MCP, project/worktree, kesehatan database, isi index, dan timing hook — hasilnya ditampilkan sebagai tabel. Baris yang gagal disertai penyebabnya, cara memperbaikinya, dan tautan dokumentasi; skill ini menampilkan tabel tersebut apa adanya plus daftar perbaikan secara urut. | Manual saja, ketik `@ctx-doctor` saat context-mode error atau untuk memastikan instalasinya sehat. Agent tidak memuatnya otomatis. |
+| `ctx-stats` | Menampilkan laporan penghematan konteks: seberapa banyak konteks yang dijauhkan dari chat oleh context-mode (dirinci per tool dan per agent, lengkap dengan tabel), ditambah satu kalimat menyebut penghematan terbesarnya. | Manual saja, ketik `@ctx-stats` saat kamu menanyakan soal hemat/penggunaan konteks. Agent tidak memuatnya otomatis. |
+| `ctx-upgrade` | Memperbarui context-mode ke rilis terbaru untuk agent ini (sekaligus menulis ulang entri config context-mode miliknya sendiri), lalu menampilkan tabel perubahan beserta info apakah restart OpenCode diperlukan. Setelahnya skill ini menjalankan cek `ctx_doctor` sebagai verifikasi hasil update. | Manual saja, ketik `@ctx-upgrade` saat kamu meminta context-mode diperbarui. Agent tidak memuatnya otomatis. |
+
+Catatan: tiga skill `ctx-*` hanya berfungsi bila plugin context-mode
+terpasang — tanpa plugin, tool `ctx_*` yang mereka panggil tidak tersedia.
+`structured-workflow` juga memakai tool-tool ctx di sebagian isinya, jadi
+keduanya paling pas dipasang bersamaan lewat [full setup](#full-setup).
 
 ## Syarat
 
