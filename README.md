@@ -39,23 +39,24 @@ Lalu buka **sesi OpenCode baru** dan coba `@ctx-doctor`. Detail lengkapnya di
 
 </details>
 
-Kumpulan skill OpenCode yang bisa dipasang ulang di mesin/project lain.
-Skill itu file Markdown bernama `SKILL.md` berisi instruksi untuk agent —
-pasang = salin folder skill ke folder skill OpenCode, tidak ada proses build.
+Kumpulan skill OpenCode yang bisa dipasang ulang di mesin atau project lain.
+Skill adalah file Markdown bernama `SKILL.md` berisi instruksi untuk
+agent; memasangnya cukup menyalin folder skill ke folder skill OpenCode —
+tanpa proses build.
 
-Repo ini berisi `structured-workflow` **dan ctx fullstack**: skill
-`ctx-doctor` / `ctx-stats` / `ctx-upgrade` plus panduan pasang plugin
-**context-mode**-nya (plugin + MCP tool `ctx_*` + hooks). Skill ctx saja
-tidak bisa jalan tanpa plugin-nya — lihat bagian
-[Full setup](#full-setup).
+Repo ini berisi `structured-workflow` dan ctx fullstack: skill
+`ctx-doctor`, `ctx-stats`, `ctx-upgrade`, beserta panduan memasang plugin
+**context-mode** (plugin + MCP tool `ctx_*` + hooks). Skill ctx tidak bisa
+jalan sendiri tanpa plugin-nya, jadi keduanya dipasang sekaligus lewat
+[full setup](#full-setup).
 
 ## Isi repo
 
 | Skill | Sumber | Ikut di repo? |
 | --- | --- | --- |
-| `structured-workflow` | `~/.config/opencode/skills/` (file lokal) | ✅ Ya |
-| `ctx-doctor`, `ctx-stats`, `ctx-upgrade` | `~/.config/opencode/skills/` (dibuat plugin **context-mode** / ctx — sumber asli: [mksglu/context-mode](https://github.com/mksglu/context-mode)) | ✅ Ya — fullstack: skill + panduan pasang plugin/MCP-nya di bawah |
-| `opencode`, `report` | **Embedded / built-in** di aplikasi OpenCode | ❌ Tidak — sudah ada tanpa perlu dipasang |
+| `structured-workflow` | File lokal di `~/.config/opencode/skills/` | ✅ Ya |
+| `ctx-doctor`, `ctx-stats`, `ctx-upgrade` | Dibuat plugin **context-mode** di `~/.config/opencode/skills/` — sumber asli: [mksglu/context-mode](https://github.com/mksglu/context-mode) | ✅ Ya — fullstack: skill + panduan pasang plugin/MCP-nya |
+| `opencode`, `report` | **Embedded / built-in** di aplikasi OpenCode | ❌ Tidak — sudah tersedia tanpa perlu dipasang |
 
 Struktur repo:
 
@@ -65,15 +66,17 @@ opencode-skills/
 ├── LICENSE                    <- MIT
 ├── setup.sh                   <- FULL SETUP: skills + ctx plugin sekaligus
 ├── install.sh                 <- script pasang skills saja (Linux/macOS/Termux)
-└── skills/
-    ├── structured-workflow/
-    │   └── SKILL.md           <- isi skill, disalin apa adanya dari aslinya
-    ├── ctx-doctor/
-    │   └── SKILL.md           <- stub: manggil tool ctx_doctor (butuh plugin)
-    ├── ctx-stats/
-    │   └── SKILL.md           <- stub: manggil tool ctx_stats (butuh plugin)
-    └── ctx-upgrade/
-        └── SKILL.md           <- stub: manggil tool ctx_upgrade (butuh plugin)
+├── skills/
+│   ├── structured-workflow/
+│   │   └── SKILL.md           <- isi skill, disalin apa adanya dari aslinya
+│   ├── ctx-doctor/
+│   │   └── SKILL.md           <- stub: manggil tool ctx_doctor (butuh plugin)
+│   ├── ctx-stats/
+│   │   └── SKILL.md           <- stub: manggil tool ctx_stats (butuh plugin)
+│   └── ctx-upgrade/
+│       └── SKILL.md           <- stub: manggil tool ctx_upgrade (butuh plugin)
+└── third-party/
+    └── context-mode-Elastic-2.0.txt   <- lisensi asli context-mode (ELv2)
 ```
 
 ## Skill yang tersedia dan apa fungsinya
@@ -92,7 +95,7 @@ menggabungkan perintah CLI dalam satu baris), menyusun rencana mini,
 mengerjakan, memverifikasi dengan bukti nyata, lalu melapor secara
 ringkas. Di dalamnya juga ada aturan kapan sinkronisasi sesi
 (`ctx_resume`) dan indexing (`ctx_index`) perlu dipakai dan kapan tidak
-usah.
+perlu.
 
 Skill ini dimuat otomatis oleh agent untuk tugas 3+ langkah, file/output
 besar (di atas 100 baris atau yang akan dicari ulang), riset, dan analisis
@@ -134,9 +137,10 @@ Skill ini manual saja, tidak dimuat agent otomatis — ketik
 `@ctx-upgrade` saat kamu meminta context-mode diperbarui.
 
 Catatan: tiga skill `ctx-*` hanya berfungsi bila plugin context-mode
-terpasang — tanpa plugin, tool `ctx_*` yang mereka panggil tidak tersedia.
-`structured-workflow` juga memakai tool-tool ctx di sebagian isinya, jadi
-keduanya paling pas dipasang bersamaan lewat [full setup](#full-setup).
+terpasang — tanpa plugin, tool `ctx_*` yang mereka panggil tidak
+tersedia. `structured-workflow` juga memakai tool-tool ctx di sebagian
+isinya, jadi keduanya paling pas dipasang bersamaan lewat
+[full setup](#full-setup).
 
 ## Syarat
 
@@ -146,17 +150,22 @@ keduanya paling pas dipasang bersamaan lewat [full setup](#full-setup).
    opencode --version
    ```
 
-   Belum punya? Ikuti petunjuk di <https://opencode.ai/>, lalu ulangi cek ini.
-2. `git` hanya perlu kalau mau clone repo ini. Di Termux: `pkg install git`.
-   Tanpa git pun bisa: unduh ZIP repo ini lalu ekstrak di terminal.
+   Belum punya? Ikuti petunjuk di <https://opencode.ai/>, lalu ulangi cek
+   ini.
+2. `git` hanya perlu kalau mau clone repo ini. Di Termux:
+   `pkg install git`. Tanpa git pun bisa: unduh ZIP repo ini lalu ekstrak
+   di terminal.
+3. Khusus full setup: koneksi internet untuk unduhan pertama (plugin
+   context-mode). Node.js/npm hanya dibutuhkan bila jalur fallback manual
+   dipakai — cek dengan `node --version`.
 
 <a id="full-setup"></a>
 
 ## Full setup — semua skill + ctx sekaligus (disarankan)
 
-Sekali jalan, beres: skill terpasang *dan* ctx fullstack (plugin
+Sekali jalan, selesai: semua skill terpasang dan ctx fullstack (plugin
 context-mode: MCP tool `ctx_*` + hooks + skill `ctx-*`) aktif. Untuk
-Linux/macOS/Termux:
+Linux, macOS, dan Termux:
 
 ```bash
 git clone <URL-REPO-INI> opencode-skills   # lewati kalau sudah punya foldernya
@@ -188,15 +197,17 @@ flowchart TD
 Yang dilakukan `setup.sh`, urut:
 
 1. Cek `opencode` ada di PATH (kalau tidak, berhenti dengan petunjuk).
-2. Pasang semua folder di `skills/` (`structured-workflow` + `ctx-*`) lewat
-   `install.sh` — versi lama skill dibackup ke `.backups/` di folder tujuan.
-3. Pasang ctx: kalau `opencode plugin list` sudah menunjukkan `context-mode`,
-   langkah ini dilewati. Kalau belum, script menjalankan cara resmi
-   OpenCode 2: `opencode plugin add context-mode`. Kalau itu gagal, script
-   fallback manual: `npm i -g context-mode`, lalu menggabungkan entri plugin
-   + MCP `context-mode` ke `~/.config/opencode/opencode.json` — config lama
-   dibackup dulu (`opencode.json.bak-<timestamp>`), kunci config lain tidak
-   disentuh. Script ini idempotent: aman dijalankan ulang kapan pun.
+2. Pasang semua folder di `skills/` (`structured-workflow` + `ctx-*`)
+   lewat `install.sh` — versi lama skill dibackup ke `.backups/` di
+   folder tujuan.
+3. Pasang ctx: kalau `opencode plugin list` sudah menunjukkan
+   `context-mode`, langkah ini dilewati. Kalau belum, script menjalankan
+   cara resmi OpenCode 2: `opencode plugin add context-mode`. Kalau itu
+   gagal, script fallback manual: `npm i -g context-mode`, lalu
+   menggabungkan entri plugin + MCP `context-mode` ke
+   `~/.config/opencode/opencode.json` — config lama dibackup dulu
+   (`opencode.json.bak-<timestamp>`), kunci config lain tidak disentuh.
+   Script ini idempotent: aman dijalankan ulang kapan pun.
 4. Verifikasi: `context-mode` harus muncul di `opencode plugin list`.
 
 Butuh internet untuk unduhan pertama. Node.js/npm hanya dibutuhkan jalur
@@ -211,37 +222,41 @@ fallback manual (cek dengan `node --version`); jalur
 
 ### Verifikasi full setup
 
-1. Skill ada (global): `ls ~/.config/opencode/skills/structured-workflow/SKILL.md`
-   — untuk mode `--project`, cek `.opencode/skills/structured-workflow/SKILL.md`
-   dari folder project-nya.
-2. Plugin ctx terdaftar: `opencode plugin list` menunjukkan baris `context-mode`.
-3. **Buka sesi OpenCode baru** (wajib — sesi lama tidak membaca ulang).
-4. Coba prompt `@ctx-doctor cek instalasi context-mode` (muncul tabel hasil
+1. Plugin ctx terdaftar: `opencode plugin list` menunjukkan baris
+   `context-mode`.
+2. **Buka sesi OpenCode baru** — wajib, karena sesi lama tidak membaca
+   ulang skill/plugin yang baru dipasang.
+3. Coba prompt `@ctx-doctor cek instalasi context-mode` (hasilnya tabel
    cek) dan `@structured-workflow` untuk tugas multi-langkah.
+
+Cek bahwa file skill benar-benar ada di folder tujuan ada di bagian
+[Verifikasi berhasil](#verifikasi-berhasil) di bawah.
 
 <a id="copot-ctx"></a>
 
 ### Copot full setup / ctx
 
-- Skill saja: hapus folder skill-nya, lihat bagian uninstall di bawah.
-- Plugin ctx (OpenCode 2): `opencode plugin remove context-mode`, lalu
-  buka sesi baru. Kalau folder `ctx-*` dipasang manual dari repo ini,
-  hapus juga `~/.config/opencode/skills/ctx-doctor|ctx-stats|ctx-upgrade`.
-- Jalur manual: hapus entri context-mode dari `plugins` dan
+- **Skill saja**: hapus folder skill-nya — lihat bagian
+  [Copot / uninstall skill](#uninstall) di bawah.
+- **Plugin ctx (OpenCode 2)**: `opencode plugin remove context-mode`,
+  lalu buka sesi baru. Kalau folder `ctx-*` dipasang manual dari repo
+  ini, hapus juga folder-foldernya di `~/.config/opencode/skills/`.
+- **Jalur manual**: hapus entri context-mode dari `plugins` dan
   `mcp.servers` di `opencode.json`, lalu `npm uninstall -g context-mode`.
 
 ## Cara pasang skill saja (tanpa plugin ctx)
 
-Ada 4 cara. Pilih **satu** saja. Cara 1 paling gampang. Bagian ini hanya
-menyalin folder skill; untuk ctx fullstack pakai full setup di atas.
+Bagian ini hanya menyalin folder skill — tanpa plugin ctx. Ada empat
+cara; pilih satu. Cara 1 paling gampang. Untuk ctx fullstack, pakai full
+setup di atas.
 
 ### Cara 1 — Script otomatis (disarankan)
 
-Untuk Linux / macOS / Termux. Script hanya menyalin folder `skills/*` ke
-folder tujuan dan **membackup versi lama** ke folder hidden `.backups/`
-di tujuan (nama `<skill>.<YYYYMMDD-HHMMSS>`)
-kalau skill dengan nama yang sama sudah ada. Script tidak mengakses jaringan
-dan tidak membaca token apa pun.
+Untuk Linux, macOS, dan Termux. Script hanya menyalin folder `skills/*`
+ke folder tujuan dan **membackup versi lama** ke folder hidden `.backups/`
+di tujuan (nama `<skill>.<YYYYMMDD-HHMMSS>`) kalau skill dengan nama yang
+sama sudah ada. Script tidak mengakses jaringan dan tidak membaca token
+apa pun.
 
 ```bash
 git clone <URL-REPO-INI> opencode-skills   # lewati kalau sudah punya foldernya
@@ -255,15 +270,21 @@ cd opencode-skills
 - Mode global menyalin ke `~/.config/opencode/skills/`
   (di Termux, `~` adalah `/data/data/com.termux/files/home`).
 - Mode `--project` menyalin ke `<folder-project>/.opencode/skills/`.
-  Jalankan dari dalam folder project-nya, misalnya `cd ~/projectku && ~/opencode-skills/install.sh --project`.
+  Jalankan dari dalam folder project-nya, misalnya
+  `cd ~/projectku && ~/opencode-skills/install.sh --project`.
 
-Kalau `install.sh` ditolak jalan dengan pesan *Permission denied*, beri izin dulu:
+Kalau `install.sh` ditolak jalan dengan pesan *Permission denied*, beri
+izin dulu:
 
 ```bash
 chmod +x install.sh
 ```
 
 ### Cara 2 — Salin manual, global (semua project)
+
+Salin folder skill ke folder global. Contoh berikut untuk
+`structured-workflow` — ganti nama foldernya untuk skill lain, atau pakai
+`install.sh`/`setup.sh` yang menyalin semuanya sekaligus:
 
 ```bash
 mkdir -p ~/.config/opencode/skills
@@ -272,15 +293,16 @@ cp -r skills/structured-workflow ~/.config/opencode/skills/
 
 ### Cara 3 — Salin manual, khusus satu project
 
-Jalankan dari dalam folder project tujuan:
+Jalankan dari dalam folder project tujuan. Contoh berikut untuk
+`structured-workflow` — sesuaikan path repo dan nama foldernya:
 
 ```bash
 mkdir -p .opencode/skills
 cp -r /path/ke/opencode-skills/skills/structured-workflow .opencode/skills/
 ```
 
-Catatan: kalau project dan repo ini satu mesin, ganti `/path/ke/opencode-skills`
-dengan lokasi repo sebenarnya, misalnya `~/opencode-skills`.
+Kalau repo dan project berada di mesin yang sama, `/path/ke/opencode-skills`
+bisa diganti lokasi sebenarnya, misalnya `~/opencode-skills`.
 
 <details>
 <summary><b>Cara 4 — Tanpa menyalin (lanjut / tingkat mahir) — klik untuk membuka</b></summary>
@@ -291,7 +313,8 @@ tidak perlu menyalin ulang.
 
 1. Buka config global `~/.config/opencode/opencode.jsonc`
    (kalau belum ada, buat file itu).
-2. Tambahkan/gabung kunci `skills` berikut — **jangan menimpa isi config lain**:
+2. Tambahkan/gabung kunci `skills` berikut — **jangan menimpa isi config
+   lain**:
 
    ```jsonc
    {
@@ -300,10 +323,11 @@ tidak perlu menyalin ulang.
    }
    ```
 
-   Path yang benar: `~/...` = dari home user, path absolut dipakai apa adanya,
-   path relatif dihitung dari folder kerja OpenCode (bukan dari file config),
-   jadi pakai bentuk `~/...` atau absolut supaya tidak salah sasaran.
-3. Sesuaikan `~/opencode-skills` dengan lokasi clone repo ini di mesinmu.
+   Path yang benar: `~/...` = dari home user, path absolut dipakai apa
+   adanya, path relatif dihitung dari folder kerja OpenCode (bukan dari
+   file config), jadi pakai bentuk `~/...` atau absolut supaya tidak
+   salah sasaran.
+3. Sesuaikan `~/opencode-skills` dengan lokasi clone repo ini di mesimu.
 
 </details>
 
@@ -334,10 +358,12 @@ Copy-Item -Recurse <path-ke-repo>\skills\structured-workflow .opencode\skills\
    ls ~/.config/opencode/skills/structured-workflow/SKILL.md
    ```
 
-   Untuk plugin project, cek `.opencode/skills/structured-workflow/SKILL.md`
-   dari folder project-nya.
-2. **Tutup dan buka sesi OpenCode baru.** Skill dibaca saat sesi/proses mulai,
-   jadi sesi lama yang masih terbuka tidak akan langsung melihat skill baru.
+   Untuk pemasangan per-project, cek
+   `.opencode/skills/structured-workflow/SKILL.md` dari folder
+   project-nya.
+2. **Tutup sesi lama dan buka sesi OpenCode baru.** Skill dibaca saat
+   sesi/proses mulai, jadi sesi yang masih terbuka tidak akan langsung
+   melihat skill baru.
 3. Di sesi baru, sebut skill-nya langsung, misalnya:
 
    ```text
@@ -355,6 +381,10 @@ git pull
 # cara 4: tidak perlu apa-apa, cukup git pull
 ```
 
+Pengguna full setup: jalankan `./setup.sh` lagi setelah pull supaya
+plugin ctx ikut terbarui, atau cukup `opencode plugin update` untuk
+plugin-nya saja.
+
 <a id="uninstall"></a>
 
 ## Copot / uninstall skill
@@ -366,6 +396,9 @@ rm -rf ~/.config/opencode/skills/structured-workflow
 # per-project (dari folder project):
 rm -rf .opencode/skills/structured-workflow
 ```
+
+Ganti `structured-workflow` dengan nama folder skill lain (mis.
+`ctx-doctor`) untuk mencopot skill lain dengan cara yang sama.
 
 Kalau pakai cara 4, hapus baris `"~/opencode-skills/skills"` dari array
 `skills` di config, bukan menghapus folder skill.
@@ -381,7 +414,7 @@ Kalau pakai cara 4, hapus baris `"~/opencode-skills/skills"` dari array
 | --- | --- |
 | File tidak ketemu saat `ls` | Path tujuan salah. Global harus `~/.config/opencode/skills/<nama>/SKILL.md`, project harus `.opencode/skills/<nama>/SKILL.md` dari folder project. |
 | Nama file huruf kecil/diubah (`skill.md`) | Harus persis `SKILL.md` (kapital semua). OpenCode hanya mengenali file bernama itu, atau `.md` di root folder `skills/`. |
-| Sudah benar tapi sesi tidak berubah | Sesi lama belum baca ulang — mulai sesi OpenCode baru (langkah verifikasi no. 2). |
+| Sudah benar tapi sesi tidak berubah | Sesi lama belum baca ulang — tutup dan mulai sesi OpenCode baru (lihat [Verifikasi berhasil](#verifikasi-berhasil)). |
 | Skill termuat tapi isinya versi lain | Ada ID yang sama di beberapa tempat; yang menang = sumber dengan prioritas lebih tinggi (embedded < `.claude`/`.agents` < global OpenCode < project OpenCode < config `skills`). Hapus duplikat yang tidak dipakai, atau sengaja pakai project untuk override global. |
 | Folder terlalu dalam | `SKILL.md` maksimal 6 level di bawah folder `skills/`. Pola repo ini (`skills/<nama>/SKILL.md`) aman. |
 | Termux tapi skill tidak ada | Pastikan memakai path `~`, bukan path desktop Linux lain. Di Termux `~/.config/opencode/skills` sudah benar apa adanya. |
@@ -392,28 +425,30 @@ Kalau pakai cara 4, hapus baris `"~/opencode-skills/skills"` dari array
 
 - **context-mode (ctx)** — proyek asli oleh Mert Koseoglu:
   [github.com/mksglu/context-mode](https://github.com/mksglu/context-mode)
-  (paket npm `context-mode`, versi `2.2.25`). Skill `ctx-doctor` / `ctx-stats` / `ctx-upgrade`
-  di folder `skills/` adalah salinan versi terpasang dari plugin tersebut —
-  plugin context-mode membuatnya otomatis di
-  `~/.config/opencode/skills/ctx-*/SKILL.md` saat plugin aktif. Di repo ini
-  ketiganya disimpan sebagai cadangan/portable, dan hanya berfungsi bila
-  plugin context-mode terpasang (lihat [Full setup](#full-setup)).
-  Lisensi aslinya **Elastic License 2.0 (ELv2)** — teks lengkapnya
-  disertakan di
+  (paket npm `context-mode`, versi `2.2.25`). Skill `ctx-doctor`,
+  `ctx-stats`, `ctx-upgrade` di folder `skills/` adalah salinan versi
+  terpasang dari plugin tersebut — plugin context-mode membuatnya
+  otomatis di `~/.config/opencode/skills/ctx-*/SKILL.md` saat plugin
+  aktif. Di repo ini ketiganya disimpan sebagai cadangan/portable, dan
+  hanya berfungsi bila plugin context-mode terpasang (lihat
+  [Full setup](#full-setup)). Lisensi aslinya **Elastic License 2.0
+  (ELv2)** — teks lengkapnya disertakan di
   [third-party/context-mode-Elastic-2.0.txt](third-party/context-mode-Elastic-2.0.txt).
-  Lisensi MIT milik repo ini **tidak** berlaku untuk file-file ctx tersebut.
-- **structured-workflow** — dibuat lokal untuk repo ini, bukan salinan dari
-  proyek eksternal. File skill tersebut beserta script di repo ini
+  Lisensi MIT milik repo ini **tidak** berlaku untuk file-file ctx
+  tersebut.
+- **structured-workflow** — dibuat khusus untuk repo ini, bukan salinan
+  proyek eksternal; file skill tersebut beserta script di repo ini
   berlisensi MIT (lihat [LICENSE](LICENSE)).
 - **Format skill** mengikuti dokumentasi resmi:
   [OpenCode — Skills](https://opencode.ai/docs/skills/).
 
 ## Keamanan singkat
 
-- `SKILL.md` adalah instruksi untuk agent: baca dulu isinya sebelum memasang
-  skill dari sumber lain.
-- Jangan pernah ikutkan token/API key/secret ke repo ini (sudah dicegah
-  dengan memeriksa isi commit sebelum `git push`).
-- Repo publik: <https://github.com/rezkihunter/opencode-skills> (branch `main`).
+- `SKILL.md` adalah instruksi untuk agent: baca dulu isinya sebelum
+  memasang skill dari sumber lain.
+- Jangan pernah memasukkan token, API key, atau secret lain ke repo ini.
+  Periksa isi setiap commit sebelum `git push`.
+- Repo publik: <https://github.com/rezkihunter/opencode-skills>
+  (branch `main`).
 - Lisensi: MIT untuk isi repo ini, kecuali skill ctx dari context-mode
-  (Elastic License 2.0) — detail di [Sumber asli](#sumber-asli).
+  (Elastic License 2.0) — detailnya di [Sumber asli](#sumber-asli).
