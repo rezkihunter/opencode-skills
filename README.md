@@ -33,7 +33,6 @@ Lalu buka **sesi OpenCode baru** dan coba `@ctx-doctor`. Detail lengkapnya di
 - [Update skill](#update-skill)
 - [Copot / uninstall skill](#uninstall)
 - [Troubleshooting: skill tidak muncul](#troubleshooting)
-- [Menambah skill baru ke repo ini](#menambah-skill-baru-ke-repo-ini)
 - [Sumber asli](#sumber-asli)
 - [Keamanan singkat](#keamanan-singkat)
 
@@ -326,35 +325,11 @@ Kalau pakai cara 4, hapus baris `"~/opencode-skills/skills"` dari array
 
 </details>
 
-## Menambah skill baru ke repo ini
-
-1. Buat folder `skills/<id-skill>/`, lalu taruh `SKILL.md` di dalamnya.
-   Folder `<id-skill>` (rename-sensitif, huruf persis) adalah ID skill-nya —
-   harus sama dengan yang dipakai saat memuat, misalnya `@<id-skill>`.
-2. `SKILL.md` wajib punya frontmatter `name` dan `description`, contoh:
-
-   ```markdown
-   ---
-   name: Nama Skill
-   description: Kapan skill ini dipakai (satu kalimat jelas, ini yang dibaca agent untuk memutuskan memuat skill).
-   ---
-   ```
-
-   Setelah frontmatter, isi = instruksi skill-nya.
-3. File pendukung (script/referensi/template) boleh ditaruh di folder yang
-   sama di samping `SKILL.md`; path di dalam skill relatif terhadap folder itu.
-4. Pasang dengan cara 1–4 di atas untuk mencoba, lalu simpan perubahan:
-
-   ```bash
-   git add . && git commit -m "tambah skill <id-skill>"
-   ```
-
 ## Sumber asli
 
 - **context-mode (ctx)** — proyek asli oleh Mert Koseoglu:
   [github.com/mksglu/context-mode](https://github.com/mksglu/context-mode)
-  (paket npm `context-mode`, versi `2.2.25` yang terpasang di mesin penulis
-  saat repo ini disusun). Skill `ctx-doctor` / `ctx-stats` / `ctx-upgrade`
+  (paket npm `context-mode`, versi `2.2.25`). Skill `ctx-doctor` / `ctx-stats` / `ctx-upgrade`
   di folder `skills/` adalah salinan versi terpasang dari plugin tersebut —
   plugin context-mode membuatnya otomatis di
   `~/.config/opencode/skills/ctx-*/SKILL.md` saat plugin aktif. Di repo ini
