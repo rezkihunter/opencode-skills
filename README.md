@@ -4,12 +4,18 @@ Kumpulan skill OpenCode yang bisa dipasang ulang di mesin/project lain.
 Skill itu file Markdown bernama `SKILL.md` berisi instruksi untuk agent —
 pasang = salin folder skill ke folder skill OpenCode, tidak ada proses build.
 
+Repo ini berisi `structured-workflow` **dan ctx fullstack**: skill
+`ctx-doctor` / `ctx-stats` / `ctx-upgrade` plus panduan pasang plugin
+**context-mode**-nya (plugin + MCP tool `ctx_*` + hooks). Skill ctx saja
+tidak bisa jalan tanpa plugin-nya — lihat bagian
+[ctx fullstack](#ctx-fullstack-context-mode--pasang-plugin-nya-juga-bukan-cuma-skill-nya).
+
 ## Isi repo
 
 | Skill | Sumber | Ikut di repo? |
 | --- | --- | --- |
 | `structured-workflow` | `~/.config/opencode/skills/` (file lokal) | ✅ Ya |
-| `ctx-doctor`, `ctx-stats`, `ctx-upgrade` | `~/.config/opencode/skills/` (bawaan plugin **context-mode** / ctx) | ❌ Tidak — sengaja dikecualikan, dibuat ulang otomatis oleh plugin context-mode |
+| `ctx-doctor`, `ctx-stats`, `ctx-upgrade` | `~/.config/opencode/skills/` (dibuat plugin **context-mode** / ctx) | ✅ Ya — fullstack: skill + panduan pasang plugin/MCP-nya di bawah |
 | `opencode`, `report` | **Embedded / built-in** di aplikasi OpenCode | ❌ Tidak — sudah ada tanpa perlu dipasang |
 
 Struktur repo:
@@ -17,10 +23,18 @@ Struktur repo:
 ```text
 opencode-skills/
 ├── README.md                  <- dokumen ini
-├── install.sh                 <- script pasang otomatis (Linux/macOS/Termux)
+├── LICENSE                    <- MIT
+├── setup.sh                   <- FULL SETUP: skills + ctx plugin sekaligus
+├── install.sh                 <- script pasang skills saja (Linux/macOS/Termux)
 └── skills/
-    └── structured-workflow/
-        └── SKILL.md           <- isi skill, disalin apa adanya dari aslinya
+    ├── structured-workflow/
+    │   └── SKILL.md           <- isi skill, disalin apa adanya dari aslinya
+    ├── ctx-doctor/
+    │   └── SKILL.md           <- stub: manggil tool ctx_doctor (butuh plugin)
+    ├── ctx-stats/
+    │   └── SKILL.md           <- stub: manggil tool ctx_stats (butuh plugin)
+    └── ctx-upgrade/
+        └── SKILL.md           <- stub: manggil tool ctx_upgrade (butuh plugin)
 ```
 
 ## Syarat
@@ -35,9 +49,67 @@ opencode-skills/
 2. `git` hanya perlu kalau mau clone repo ini. Di Termux: `pkg install git`.
    Tanpa git pun bisa: unduh ZIP repo ini lalu ekstrak di terminal.
 
-## Cara pasang
+## Full setup — semua skill + ctx sekaligus (disarankan)
 
-Ada 4 cara. Pilih **satu** saja. Cara 1 paling gampang.
+Sekali jalan, beres: skill terpasang *dan* ctx fullstack (plugin
+context-mode: MCP tool `ctx_*` + hooks + skill `ctx-*`) aktif. Untuk
+Linux/macOS/Termux:
+
+```bash
+git clone <URL-REPO-INI> opencode-skills   # lewati kalau sudah punya foldernya
+cd opencode-skills
+
+./setup.sh            # FULL: skill global + plugin ctx (global)
+./setup.sh --project  # skill khusus folder tempat perintah dijalankan, plugin ctx tetap global
+```
+
+Yang dilakukan `setup.sh`, urut:
+
+1. Cek `opencode` ada di PATH (kalau tidak, berhenti dengan petunjuk).
+2. Pasang semua folder di `skills/` (`structured-workflow` + `ctx-*`) lewat
+   `install.sh` — versi lama skill dibackup ke `.backups/` di folder tujuan.
+3. Pasang ctx: kalau `opencode plugin list` sudah menunjukkan `context-mode`,
+   langkah ini dilewati. Kalau belum, script menjalankan cara resmi
+   OpenCode 2: `opencode plugin add context-mode`. Kalau itu gagal, script
+   fallback manual: `npm i -g context-mode`, lalu menggabungkan entri plugin
+   + MCP `context-mode` ke `~/.config/opencode/opencode.json` — config lama
+   dibackup dulu (`opencode.json.bak-<timestamp>`), kunci config lain tidak
+   disentuh. Script ini idempotent: aman dijalankan ulang kapan pun.
+4. Verifikasi: `context-mode` harus muncul di `opencode plugin list`.
+
+Butuh internet untuk unduhan pertama. Node.js/npm hanya dibutuhkan jalur
+fallback manual (cek dengan `node --version`); jalur
+`opencode plugin add` tidak perlu menjalankan npm secara manual.
+
+> Pilih **salah satu** jalur ctx: `opencode plugin add` **atau** config
+> manual. Jangan dua-duanya, nanti plugin-nya dobel.
+> Pengguna OpenCode 1.19: perintah plugin-nya
+> `opencode plugin context-mode --global` (dan cek dengan
+> `opencode mcp list --pure`).
+
+### Verifikasi full setup
+
+1. Skill ada (global): `ls ~/.config/opencode/skills/structured-workflow/SKILL.md`
+   — untuk mode `--project`, cek `.opencode/skills/structured-workflow/SKILL.md`
+   dari folder project-nya.
+2. Plugin ctx terdaftar: `opencode plugin list` menunjukkan baris `context-mode`.
+3. **Buka sesi OpenCode baru** (wajib — sesi lama tidak membaca ulang).
+4. Coba prompt `@ctx-doctor cek instalasi context-mode` (muncul tabel hasil
+   cek) dan `@structured-workflow` untuk tugas multi-langkah.
+
+### Copot full setup / ctx
+
+- Skill saja: hapus folder skill-nya, lihat bagian uninstall di bawah.
+- Plugin ctx (OpenCode 2): `opencode plugin remove context-mode`, lalu
+  buka sesi baru. Kalau folder `ctx-*` dipasang manual dari repo ini,
+  hapus juga `~/.config/opencode/skills/ctx-doctor|ctx-stats|ctx-upgrade`.
+- Jalur manual: hapus entri context-mode dari `plugins` dan
+  `mcp.servers` di `opencode.json`, lalu `npm uninstall -g context-mode`.
+
+## Cara pasang skill saja (tanpa plugin ctx)
+
+Ada 4 cara. Pilih **satu** saja. Cara 1 paling gampang. Bagian ini hanya
+menyalin folder skill; untuk ctx fullstack pakai full setup di atas.
 
 ### Cara 1 — Script otomatis (disarankan)
 
