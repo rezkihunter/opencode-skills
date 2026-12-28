@@ -34,6 +34,7 @@ Lalu buka **sesi OpenCode baru** dan coba `@ctx-doctor`. Detail lengkapnya di
 - [Copot / uninstall skill](#uninstall)
 - [Troubleshooting: skill tidak muncul](#troubleshooting)
 - [Menambah skill baru ke repo ini](#menambah-skill-baru-ke-repo-ini)
+- [Sumber asli](#sumber-asli)
 - [Keamanan singkat](#keamanan-singkat)
 
 </details>
@@ -53,7 +54,7 @@ tidak bisa jalan tanpa plugin-nya — lihat bagian
 | Skill | Sumber | Ikut di repo? |
 | --- | --- | --- |
 | `structured-workflow` | `~/.config/opencode/skills/` (file lokal) | ✅ Ya |
-| `ctx-doctor`, `ctx-stats`, `ctx-upgrade` | `~/.config/opencode/skills/` (dibuat plugin **context-mode** / ctx) | ✅ Ya — fullstack: skill + panduan pasang plugin/MCP-nya di bawah |
+| `ctx-doctor`, `ctx-stats`, `ctx-upgrade` | `~/.config/opencode/skills/` (dibuat plugin **context-mode** / ctx — sumber asli: [mksglu/context-mode](https://github.com/mksglu/context-mode)) | ✅ Ya — fullstack: skill + panduan pasang plugin/MCP-nya di bawah |
 | `opencode`, `report` | **Embedded / built-in** di aplikasi OpenCode | ❌ Tidak — sudah ada tanpa perlu dipasang |
 
 Struktur repo:
@@ -348,6 +349,27 @@ Kalau pakai cara 4, hapus baris `"~/opencode-skills/skills"` dari array
    git add . && git commit -m "tambah skill <id-skill>"
    ```
 
+## Sumber asli
+
+- **context-mode (ctx)** — proyek asli oleh Mert Koseoglu:
+  [github.com/mksglu/context-mode](https://github.com/mksglu/context-mode)
+  (paket npm `context-mode`, versi `2.2.25` yang terpasang di mesin penulis
+  saat repo ini disusun). Skill `ctx-doctor` / `ctx-stats` / `ctx-upgrade`
+  di folder `skills/` adalah salinan versi terpasang dari plugin tersebut —
+  plugin context-mode membuatnya otomatis di
+  `~/.config/opencode/skills/ctx-*/SKILL.md` saat plugin aktif. Di repo ini
+  ketiganya disimpan sebagai cadangan/portable, dan hanya berfungsi bila
+  plugin context-mode terpasang (lihat [Full setup](#full-setup)).
+  Lisensi aslinya **Elastic License 2.0 (ELv2)** — teks lengkapnya
+  disertakan di
+  [third-party/context-mode-Elastic-2.0.txt](third-party/context-mode-Elastic-2.0.txt).
+  Lisensi MIT milik repo ini **tidak** berlaku untuk file-file ctx tersebut.
+- **structured-workflow** — dibuat lokal untuk repo ini, bukan salinan dari
+  proyek eksternal. File skill tersebut beserta script di repo ini
+  berlisensi MIT (lihat [LICENSE](LICENSE)).
+- **Format skill** mengikuti dokumentasi resmi:
+  [OpenCode — Skills](https://opencode.ai/docs/skills/).
+
 ## Keamanan singkat
 
 - `SKILL.md` adalah instruksi untuk agent: baca dulu isinya sebelum memasang
@@ -355,4 +377,5 @@ Kalau pakai cara 4, hapus baris `"~/opencode-skills/skills"` dari array
 - Jangan pernah ikutkan token/API key/secret ke repo ini (sudah dicegah
   dengan memeriksa isi commit sebelum `git push`).
 - Repo publik: <https://github.com/rezkihunter/opencode-skills> (branch `main`).
-- Lisensi: MIT — lihat file `LICENSE`.
+- Lisensi: MIT untuk isi repo ini, kecuali skill ctx dari context-mode
+  (Elastic License 2.0) — detail di [Sumber asli](#sumber-asli).
