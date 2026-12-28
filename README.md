@@ -1,5 +1,43 @@
 # opencode-skills
 
+<p align="center">
+  <a href="https://github.com/rezkihunter/opencode-skills/blob/main/LICENSE"><img alt="Lisensi MIT" src="https://img.shields.io/github/license/rezkihunter/opencode-skills?style=for-the-badge"></a>
+  <img alt="Platform: Termux, Linux, macOS, Windows" src="https://img.shields.io/badge/Platform-Termux_|_Linux_|_macOS_|_Windows-blue?style=for-the-badge">
+  <img alt="Skills: 4" src="https://img.shields.io/badge/Skills-4_terpasang-brightgreen?style=for-the-badge">
+  <img alt="OpenCode 2.x" src="https://img.shields.io/badge/OpenCode-2.x-black?style=for-the-badge">
+  <a href="https://github.com/rezkihunter/opencode-skills/commits/main"><img alt="Commit terakhir" src="https://img.shields.io/github/last-commit/rezkihunter/opencode-skills?style=for-the-badge"></a>
+  <a href="https://github.com/rezkihunter/opencode-skills/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/rezkihunter/opencode-skills?style=for-the-badge"></a>
+</p>
+
+**Mulai cepat (60 detik) — full setup:**
+
+```bash
+git clone https://github.com/rezkihunter/opencode-skills.git
+cd opencode-skills
+./setup.sh
+```
+
+Lalu buka **sesi OpenCode baru** dan coba `@ctx-doctor`. Detail lengkapnya di
+[Full setup](#full-setup) di bawah.
+
+<details open>
+<summary><b>Daftar isi — klik untuk menutup / membuka</b></summary>
+
+- [Isi repo](#isi-repo)
+- [Syarat](#syarat)
+- [Full setup: semua skill + ctx sekaligus](#full-setup)
+  - [Verifikasi full setup](#verifikasi-full-setup)
+  - [Copot full setup / ctx](#copot-ctx)
+- [Cara pasang skill saja (tanpa plugin ctx)](#cara-pasang-skill-saja-tanpa-plugin-ctx)
+- [Verifikasi berhasil](#verifikasi-berhasil)
+- [Update skill](#update-skill)
+- [Copot / uninstall skill](#uninstall)
+- [Troubleshooting: skill tidak muncul](#troubleshooting)
+- [Menambah skill baru ke repo ini](#menambah-skill-baru-ke-repo-ini)
+- [Keamanan singkat](#keamanan-singkat)
+
+</details>
+
 Kumpulan skill OpenCode yang bisa dipasang ulang di mesin/project lain.
 Skill itu file Markdown bernama `SKILL.md` berisi instruksi untuk agent —
 pasang = salin folder skill ke folder skill OpenCode, tidak ada proses build.
@@ -8,7 +46,7 @@ Repo ini berisi `structured-workflow` **dan ctx fullstack**: skill
 `ctx-doctor` / `ctx-stats` / `ctx-upgrade` plus panduan pasang plugin
 **context-mode**-nya (plugin + MCP tool `ctx_*` + hooks). Skill ctx saja
 tidak bisa jalan tanpa plugin-nya — lihat bagian
-[ctx fullstack](#ctx-fullstack-context-mode--pasang-plugin-nya-juga-bukan-cuma-skill-nya).
+[Full setup](#full-setup).
 
 ## Isi repo
 
@@ -49,6 +87,8 @@ opencode-skills/
 2. `git` hanya perlu kalau mau clone repo ini. Di Termux: `pkg install git`.
    Tanpa git pun bisa: unduh ZIP repo ini lalu ekstrak di terminal.
 
+<a id="full-setup"></a>
+
 ## Full setup — semua skill + ctx sekaligus (disarankan)
 
 Sekali jalan, beres: skill terpasang *dan* ctx fullstack (plugin
@@ -61,6 +101,25 @@ cd opencode-skills
 
 ./setup.sh            # FULL: skill global + plugin ctx (global)
 ./setup.sh --project  # skill khusus folder tempat perintah dijalankan, plugin ctx tetap global
+```
+
+Alur full setup:
+
+```mermaid
+flowchart TD
+    A["git clone repo ini"] --> B["./setup.sh"]
+    B --> C{"opencode ada di PATH?"}
+    C -- "tidak" --> C1["Pasang OpenCode dulu<br/>dari opencode.ai"]
+    C -- "ya" --> D["install.sh: salin semua folder skills/<br/>versi lama dibackup ke .backups"]
+    D --> E{"context-mode sudah<br/>terdaftar sbg plugin?"}
+    E -- "ya" --> G["Lewati pemasangan plugin"]
+    E -- "tidak" --> F["opencode plugin add context-mode"]
+    F --> H{"berhasil?"}
+    H -- "tidak" --> I["Fallback manual: npm i -g context-mode<br/>+ gabung config, config lama dibackup"]
+    H -- "ya" --> J["Verifikasi: opencode plugin list"]
+    I --> J
+    G --> J
+    J --> K["Buka sesi OpenCode baru<br/>coba @ctx-doctor"]
 ```
 
 Yang dilakukan `setup.sh`, urut:
@@ -96,6 +155,8 @@ fallback manual (cek dengan `node --version`); jalur
 3. **Buka sesi OpenCode baru** (wajib — sesi lama tidak membaca ulang).
 4. Coba prompt `@ctx-doctor cek instalasi context-mode` (muncul tabel hasil
    cek) dan `@structured-workflow` untuk tugas multi-langkah.
+
+<a id="copot-ctx"></a>
 
 ### Copot full setup / ctx
 
@@ -158,7 +219,8 @@ cp -r /path/ke/opencode-skills/skills/structured-workflow .opencode/skills/
 Catatan: kalau project dan repo ini satu mesin, ganti `/path/ke/opencode-skills`
 dengan lokasi repo sebenarnya, misalnya `~/opencode-skills`.
 
-### Cara 4 — Tanpa menyalin (lanjut / tingkat mahir)
+<details>
+<summary><b>Cara 4 — Tanpa menyalin (lanjut / tingkat mahir) — klik untuk membuka</b></summary>
 
 Tunjuk langsung folder `skills/` repo ini lewat config `skills` di
 `opencode.json` / `opencode.jsonc`. Update skill nanti cukup `git pull`,
@@ -180,7 +242,10 @@ tidak perlu menyalin ulang.
    jadi pakai bentuk `~/...` atau absolut supaya tidak salah sasaran.
 3. Sesuaikan `~/opencode-skills` dengan lokasi clone repo ini di mesinmu.
 
-### Pengguna Windows (PowerShell)
+</details>
+
+<details>
+<summary><b>Pengguna Windows (PowerShell) — klik untuk membuka</b></summary>
 
 Script `install.sh` untuk bash. Di PowerShell, pakai cara manual:
 
@@ -195,6 +260,8 @@ Untuk satu project, dari dalam folder project:
 New-Item -ItemType Directory -Force .opencode\skills
 Copy-Item -Recurse <path-ke-repo>\skills\structured-workflow .opencode\skills\
 ```
+
+</details>
 
 ## Verifikasi berhasil
 
@@ -225,6 +292,8 @@ git pull
 # cara 4: tidak perlu apa-apa, cukup git pull
 ```
 
+<a id="uninstall"></a>
+
 ## Copot / uninstall skill
 
 ```bash
@@ -238,7 +307,12 @@ rm -rf .opencode/skills/structured-workflow
 Kalau pakai cara 4, hapus baris `"~/opencode-skills/skills"` dari array
 `skills` di config, bukan menghapus folder skill.
 
+<a id="troubleshooting"></a>
+
 ## Kalau skill tidak muncul / tidak termuat
+
+<details>
+<summary><b>Tabel troubleshooting — klik untuk membuka</b></summary>
 
 | Gejala | Penyebab umum & perbaikan |
 | --- | --- |
@@ -248,6 +322,8 @@ Kalau pakai cara 4, hapus baris `"~/opencode-skills/skills"` dari array
 | Skill termuat tapi isinya versi lain | Ada ID yang sama di beberapa tempat; yang menang = sumber dengan prioritas lebih tinggi (embedded < `.claude`/`.agents` < global OpenCode < project OpenCode < config `skills`). Hapus duplikat yang tidak dipakai, atau sengaja pakai project untuk override global. |
 | Folder terlalu dalam | `SKILL.md` maksimal 6 level di bawah folder `skills/`. Pola repo ini (`skills/<nama>/SKILL.md`) aman. |
 | Termux tapi skill tidak ada | Pastikan memakai path `~`, bukan path desktop Linux lain. Di Termux `~/.config/opencode/skills` sudah benar apa adanya. |
+
+</details>
 
 ## Menambah skill baru ke repo ini
 
