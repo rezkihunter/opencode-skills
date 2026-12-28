@@ -206,5 +206,5 @@ Kalau pakai cara 4, hapus baris `"~/opencode-skills/skills"` dari array
   skill dari sumber lain.
 - Jangan pernah ikutkan token/API key/secret ke repo ini (sudah dicegah
   dengan memeriksa isi commit sebelum `git push`).
-- Repo ini lokal dulu. Untuk menerbitkan, buat repo kosong di GitHub/GitLab
-  lalu `git remote add origin <URL> && git push -u origin main`.
+- Repo publik: <https://github.com/rezkihunter/opencode-skills> (branch `main`).
+- Lisensi: MIT — lihat file `LICENSE`.
