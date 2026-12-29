@@ -3,7 +3,7 @@
 <p align="center">
   <a href="https://github.com/rezkihunter/opencode-skills/blob/main/LICENSE"><img alt="Lisensi MIT" src="https://img.shields.io/github/license/rezkihunter/opencode-skills?style=for-the-badge"></a>
   <img alt="Platform: Termux, Linux, macOS, Windows" src="https://img.shields.io/badge/Platform-Termux_|_Linux_|_macOS_|_Windows-blue?style=for-the-badge">
-  <img alt="Skills: 4" src="https://img.shields.io/badge/Skills-4_terpasang-brightgreen?style=for-the-badge">
+  <img alt="Skills: 19" src="https://img.shields.io/badge/Skills-19_terpasang-brightgreen?style=for-the-badge">
   <img alt="OpenCode 2.x" src="https://img.shields.io/badge/OpenCode-2.x-black?style=for-the-badge">
   <a href="https://github.com/rezkihunter/opencode-skills/commits/main"><img alt="Commit terakhir" src="https://img.shields.io/github/last-commit/rezkihunter/opencode-skills?style=for-the-badge"></a>
   <a href="https://github.com/rezkihunter/opencode-skills/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/rezkihunter/opencode-skills?style=for-the-badge"></a>
@@ -56,6 +56,7 @@ jalan sendiri tanpa plugin-nya, jadi keduanya dipasang sekaligus lewat
 | --- | --- | --- |
 | `structured-workflow` | File lokal di `~/.config/opencode/skills/` | ✅ Ya |
 | `ctx-doctor`, `ctx-stats`, `ctx-upgrade` | Dibuat plugin **context-mode** di `~/.config/opencode/skills/` — sumber asli: [mksglu/context-mode](https://github.com/mksglu/context-mode) | ✅ Ya — fullstack: skill + panduan pasang plugin/MCP-nya |
+| 15 skill **Superpowers** (`using-superpowers`, `brainstorming`, `systematic-debugging`, dll) | Plugin **superpowers** v7.1.0, vendor lokal di `third-party/superpowers/` (plugin + skill jadi satu) — sumber asli: [obra/superpowers](https://github.com/obra/superpowers) | ✅ Ya — `setup.sh` mendaftarkan direktori vendor ini sebagai plugin |
 | `opencode`, `report` | **Embedded / built-in** di aplikasi OpenCode | ❌ Tidak — sudah tersedia tanpa perlu dipasang |
 
 Struktur repo:
@@ -76,7 +77,12 @@ opencode-skills/
 │   └── ctx-upgrade/
 │       └── SKILL.md           <- stub: manggil tool ctx_upgrade (butuh plugin)
 └── third-party/
-    └── context-mode-Elastic-2.0.txt   <- lisensi asli context-mode (ELv2)
+    ├── context-mode-Elastic-2.0.txt   <- lisensi asli context-mode (ELv2)
+    └── superpowers/                   <- vendor plugin Superpowers v7.1.0
+        ├── index.js                   <- entrypoint plugin (V2)
+        ├── .opencode/plugins/superpowers.js  <- kode plugin
+        ├── skills/ (15 folder)        <- dimuat plugin dari sini
+        └── LICENSE                    <- lisensi asli Superpowers (MIT)
 ```
 
 ## Skill yang tersedia dan apa fungsinya
@@ -141,6 +147,31 @@ terpasang — tanpa plugin, tool `ctx_*` yang mereka panggil tidak
 tersedia. `structured-workflow` juga memakai tool-tool ctx di sebagian
 isinya, jadi keduanya paling pas dipasang bersamaan lewat
 [full setup](#full-setup).
+
+### Skill Superpowers — workflow kerja agent
+
+Repo ini juga membawa plugin **Superpowers** v7.1.0 utuh sebagai vendor
+di `third-party/superpowers/` (plugin + 15 skill + lisensi MIT;
+sumber: [obra/superpowers](https://github.com/obra/superpowers)).
+`setup.sh` mendaftarkan direktori vendor ini ke `plugins` di
+`opencode.json`, lalu plugin memuat skill dari
+`third-party/superpowers/skills/` sendiri — skill Superpowers tidak
+disalin ke `~/.config/opencode/skills/`, jadi tidak bercampur dengan
+skill `ctx-*` dan tidak dobel terdaftar. Isi skillnya:
+
+`using-superpowers`, `brainstorming`, `writing-plans`, `executing-plans`,
+`subagent-driven-development`, `dispatching-parallel-agents`,
+`systematic-debugging`, `diagnosing-superpowers`, `writing-skills`,
+`test-driven-development`, `verification-before-completion`,
+`requesting-code-review`, `receiving-code-review`,
+`finishing-a-development-branch`, `using-git-worktrees`.
+
+Fungsi utamanya mengatur alur kerja agent: pakai skill yang relevan
+sebelum bertindak, brainstorming sebelum fitur baru, debugging sistematis
+sebelum fix, verifikasi bukti sebelum klaim selesai. Catatan: plugin
+Superpowers butuh OpenCode V2 (2.0.4+) dan entri plugin direktori lokal
+di `opencode.json`, bukan git-spec — `setup.sh` sudah menanganinya
+(entry git-spec lama dibuang otomatis, config lama dibackup).
 
 ## Syarat
 
