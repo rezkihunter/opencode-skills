@@ -150,10 +150,57 @@ else
 fi
 
 echo
-if grep -q "third-party/superpowers" "$HOME/.config/opencode/opencode.json" 2>/dev/null; then
-  echo "OK: plugin Superpowers terdaftar di config."
+# Verifikasi ketat: entri plugin harus tepat path repo ini (bukan copy lama),
+# file vendor harus ada, dan semua skill repo harus sudah terpasang.
+verify_ok=1
+if ! SP_DIR="$REPO_DIR/third-party/superpowers" CONFIG="$HOME/.config/opencode/opencode.json" python3 - <<'PY'
+import json, os, sys
+sp = os.environ["SP_DIR"]; config = os.environ["CONFIG"]
+try:
+    plugins = json.load(open(config)).get("plugins", [])
+except Exception:
+    sys.exit(1)
+sys.exit(0 if sp in plugins else 1)
+PY
+then
+  echo "ERROR: plugin Superpowers (path repo ini) belum terdaftar persis di config." >&2
+  verify_ok=0
 else
-  echo "PERINGATAN: plugin Superpowers belum terdeteksi di config. Buka sesi OpenCode baru lalu cek lagi." >&2
+  echo "OK: plugin Superpowers (path repo ini) terdaftar di config."
+fi
+
+for f in "third-party/superpowers/index.js" "third-party/superpowers/.opencode/plugins/superpowers.js"; do
+  if [ -f "$REPO_DIR/$f" ]; then
+    echo "OK: vendor ada: $f"
+  else
+    echo "ERROR: file vendor hilang: $f" >&2
+    verify_ok=0
+  fi
+done
+
+if [ "$MODE" = "project" ]; then
+  DEST_DIR="$PWD/.opencode/skills"
+else
+  DEST_DIR="$HOME/.config/opencode/skills"
+fi
+for skill_dir in "$REPO_DIR"/skills/*/; do
+  name="$(basename "$skill_dir")"
+  [ -f "$skill_dir/SKILL.md" ] || continue
+  if [ -f "$DEST_DIR/$name/SKILL.md" ]; then
+    echo "OK: skill terpasang: $name"
+  else
+    echo "ERROR: skill belum terpasang: $DEST_DIR/$name/SKILL.md" >&2
+    verify_ok=0
+  fi
+  # frontmatter name: harus sama persis dengan nama folder
+  fm_name="$(sed -n 's/^name:[[:space:]]*//p' "$skill_dir/SKILL.md" | head -n 1 | tr -d '\r' | sed 's/[[:space:]]*$//')"
+  if [ "$fm_name" != "$name" ]; then
+    echo "ERROR: frontmatter $name/SKILL.md name='$fm_name' != nama folder '$name'" >&2
+    verify_ok=0
+  fi
+done
+
+if [ "$verify_ok" != 1 ]; then
   exit 1
 fi
 

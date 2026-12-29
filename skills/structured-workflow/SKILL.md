@@ -1,5 +1,5 @@
 ---
-name: Structured Workflow
+name: structured-workflow
 description: Kerja terstruktur, hemat token, sinkron context-mode. Muat untuk tugas 3+ langkah nyata, file/output besar (>100 baris, atau akan disearch ulang), riset, dan analisis log/data.
 ---
 

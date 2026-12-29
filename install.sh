@@ -38,6 +38,11 @@ installed=""
 for skill_dir in "$SRC_DIR"/*/; do
   [ -f "$skill_dir/SKILL.md" ] || continue
   name="$(basename "$skill_dir")"
+  fm_name="$(sed -n 's/^name:[[:space:]]*//p' "$skill_dir/SKILL.md" | head -n 1 | tr -d '\r' | sed 's/[[:space:]]*$//')"
+  if [ "$fm_name" != "$name" ]; then
+    echo "ERROR: frontmatter $name/SKILL.md name='$fm_name' != nama folder '$name'. Perbaiki dulu, pemasangan dibatalkan." >&2
+    exit 1
+  fi
   if [ -e "$DEST_DIR/$name" ]; then
     # Backup di folder hidden .backups/ supaya tidak ikut terbaca sebagai skill.
     mkdir -p "$DEST_DIR/.backups"

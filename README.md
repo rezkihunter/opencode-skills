@@ -76,11 +76,13 @@ opencode-skills/
 │   │   └── SKILL.md           <- stub: manggil tool ctx_stats (butuh plugin)
 │   └── ctx-upgrade/
 │       └── SKILL.md           <- stub: manggil tool ctx_upgrade (butuh plugin)
+│   (ketiga skill ctx-* disinkronkan dari paket context-mode 2.2.25)
 └── third-party/
     ├── context-mode-Elastic-2.0.txt   <- lisensi asli context-mode (ELv2)
     └── superpowers/                   <- vendor plugin Superpowers v7.1.0
-        ├── index.js                   <- entrypoint plugin (V2)
+        ├── index.js                   <- entrypoint plugin (V2), tambahan repo ini
         ├── .opencode/plugins/superpowers.js  <- kode plugin
+        ├── .opencode/INSTALL.md       <- dokumen instalasi asli upstream
         ├── skills/ (15 folder)        <- dimuat plugin dari sini
         └── LICENSE                    <- lisensi asli Superpowers (MIT)
 ```
@@ -150,9 +152,10 @@ isinya, jadi keduanya paling pas dipasang bersamaan lewat
 
 ### Skill Superpowers — workflow kerja agent
 
-Repo ini juga membawa plugin **Superpowers** v7.1.0 utuh sebagai vendor
-di `third-party/superpowers/` (plugin + 15 skill + lisensi MIT;
-sumber: [obra/superpowers](https://github.com/obra/superpowers)).
+Repo ini juga membawa plugin **Superpowers** v7.1.0 sebagai vendor
+di `third-party/superpowers/` (plugin + 15 skill + lisensi MIT dari
+upstream, ditambah `index.js` sebagai entrypoint format direktori
+OpenCode V2; sumber: [obra/superpowers](https://github.com/obra/superpowers)).
 `setup.sh` mendaftarkan direktori vendor ini ke `plugins` di
 `opencode.json`, lalu plugin memuat skill dari
 `third-party/superpowers/skills/` sendiri — skill Superpowers tidak
@@ -219,7 +222,7 @@ flowchart TD
     E -- "tidak" --> F["opencode plugin add context-mode"]
     F --> H{"berhasil?"}
     H -- "tidak" --> I["Fallback manual: npm i -g context-mode<br/>+ gabung config, config lama dibackup"]
-    H -- "ya" --> J["Verifikasi: opencode plugin list"]
+    H -- "ya" --> J["Verifikasi ketat:<br/>plugin list + path Superpowers<br/>+ skill terpasang + frontmatter"]
     I --> J
     G --> J
     J --> K["Buka sesi OpenCode baru<br/>coba @ctx-doctor"]
@@ -239,7 +242,17 @@ Yang dilakukan `setup.sh`, urut:
    `~/.config/opencode/opencode.json` — config lama dibackup dulu
    (`opencode.json.bak-<timestamp>`), kunci config lain tidak disentuh.
    Script ini idempotent: aman dijalankan ulang kapan pun.
-4. Verifikasi: `context-mode` harus muncul di `opencode plugin list`.
+4. Daftarkan plugin Superpowers: path direktori vendor repo ini
+   (`third-party/superpowers/`) ditambahkan persis ke `plugins` di
+   `opencode.json` — entri git-spec lama (`superpowers@git+...`) dibuang,
+   config lama dibackup dulu.
+5. Verifikasi ketat (semua harus lolos, kalau tidak script berhenti
+   dengan error): `context-mode` muncul di `opencode plugin list`; entri
+   plugin Superpowers di config sama persis dengan path repo ini (bukan
+   copy lama di tempat lain); file vendor `index.js` dan
+   `.opencode/plugins/superpowers.js` ada; setiap skill di `skills/`
+   terbukti terpasang di folder tujuan; dan `name:` di frontmatter tiap
+   `SKILL.md` sama persis dengan nama foldernya.
 
 Butuh internet untuk unduhan pertama. Node.js/npm hanya dibutuhkan jalur
 fallback manual (cek dengan `node --version`); jalur
@@ -255,9 +268,16 @@ fallback manual (cek dengan `node --version`); jalur
 
 1. Plugin ctx terdaftar: `opencode plugin list` menunjukkan baris
    `context-mode`.
-2. **Buka sesi OpenCode baru** — wajib, karena sesi lama tidak membaca
+2. Plugin Superpowers terdaftar dengan path repo ini: cek di
+   `~/.config/opencode/opencode.json` bahwa `plugins` memuat direktori
+   `…/opencode-skills/third-party/superpowers` (persis, bukan copy lama).
+3. Semua skill terpasang: `ls ~/.config/opencode/skills/` (mode global)
+   memuat `structured-workflow`, `ctx-doctor`, `ctx-stats`, `ctx-upgrade`.
+   `setup.sh` dan `install.sh` juga menolak skill yang `name:` di
+   frontmatter-nya tidak sama dengan nama folder.
+4. **Buka sesi OpenCode baru** — wajib, karena sesi lama tidak membaca
    ulang skill/plugin yang baru dipasang.
-3. Coba prompt `@ctx-doctor cek instalasi context-mode` (hasilnya tabel
+5. Coba prompt `@ctx-doctor cek instalasi context-mode` (hasilnya tabel
    cek) dan `@structured-workflow` untuk tugas multi-langkah.
 
 Cek bahwa file skill benar-benar ada di folder tujuan ada di bagian
@@ -287,7 +307,9 @@ Untuk Linux, macOS, dan Termux. Script hanya menyalin folder `skills/*`
 ke folder tujuan dan **membackup versi lama** ke folder hidden `.backups/`
 di tujuan (nama `<skill>.<YYYYMMDD-HHMMSS>`) kalau skill dengan nama yang
 sama sudah ada. Script tidak mengakses jaringan dan tidak membaca token
-apa pun.
+apa pun. Sebelum menyalin, script juga memastikan `name:` di frontmatter
+tiap `SKILL.md` sama persis dengan nama foldernya — kalau tidak, script
+berhenti dengan error dan tidak memasang apa pun.
 
 ```bash
 git clone <URL-REPO-INI> opencode-skills   # lewati kalau sudah punya foldernya
@@ -416,6 +438,30 @@ Pengguna full setup: jalankan `./setup.sh` lagi setelah pull supaya
 plugin ctx ikut terbarui, atau cukup `opencode plugin update` untuk
 plugin-nya saja.
 
+### Memperbarui vendor & skill ctx dari upstream
+
+`git pull` hanya memperbarui repo ini, bukan isi vendor dari proyek
+aslinya. Untuk menyegarkan salinan upstream, ulangi langkah berikut
+(saat ini tersinkron: Superpowers **v7.1.0**, context-mode **2.2.25**):
+
+1. **Superpowers** — bandingkan vendor dengan rilis terbaru
+   [obra/superpowers](https://github.com/obra/superpowers), lalu salin
+   ulang folder `skills/`, `.opencode/plugins/superpowers.js`,
+   `.opencode/INSTALL.md`, dan `LICENSE` ke
+   `third-party/superpowers/` (file `index.js` di root vendor adalah
+   entrypoint tambahan repo ini untuk OpenCode V2 — jangan ditimpa
+   hilang). Sesuaikan nomor versi di README ini ([Isi repo](#isi-repo)).
+2. **Skill ctx** — salin dari paket context-mode terpasang (atau hasil
+   `npm i -g context-mode` terbaru):
+   `cp <paket>/skills/ctx-*/SKILL.md` ke `skills/ctx-*/`, lalu sesuaikan
+   nomor versi di bagian [Sumber asli](#sumber-asli).
+3. Jalankan ulang `./install.sh` (atau `./setup.sh`), lalu verifikasi
+   seperti biasa.
+
+> Lisensi: file ctx tetap Elastic License 2.0 dan file Superpowers
+> tetap MIT dari proyek aslinya — menyalin versi baru tidak mengubah
+> lisensi tersebut.
+
 <a id="uninstall"></a>
 
 ## Copot / uninstall skill
@@ -448,6 +494,8 @@ Kalau pakai cara 4, hapus baris `"~/opencode-skills/skills"` dari array
 | Sudah benar tapi sesi tidak berubah | Sesi lama belum baca ulang — tutup dan mulai sesi OpenCode baru (lihat [Verifikasi berhasil](#verifikasi-berhasil)). |
 | Skill termuat tapi isinya versi lain | Ada ID yang sama di beberapa tempat; yang menang = sumber dengan prioritas lebih tinggi (embedded < `.claude`/`.agents` < global OpenCode < project OpenCode < config `skills`). Hapus duplikat yang tidak dipakai, atau sengaja pakai project untuk override global. |
 | Folder terlalu dalam | `SKILL.md` maksimal 6 level di bawah folder `skills/`. Pola repo ini (`skills/<nama>/SKILL.md`) aman. |
+| `install.sh`/`setup.sh` menolak dengan pesan frontmatter | Nilai `name:` di frontmatter `SKILL.md` tidak sama persis dengan nama foldernya (mis. `Structured Workflow` vs folder `structured-workflow`). Samakan `name:` dengan nama folder — script akan berhenti sebelum memasang apa pun. |
+| Plugin Superpowers tidak berubah setelah update vendor | Config masih menunjuk copy lama. Jalankan `./setup.sh` — verifikasinya sekarang mewajibkan entri `plugins` sama persis dengan path `third-party/superpowers/` repo ini. |
 | Termux tapi skill tidak ada | Pastikan memakai path `~`, bukan path desktop Linux lain. Di Termux `~/.config/opencode/skills` sudah benar apa adanya. |
 
 </details>
